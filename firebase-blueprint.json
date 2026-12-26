@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private academic, professional, and preference profile for a LawPath AI user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "citizenship": { "type": "string", "maxLength": 80 },
+        "residence": { "type": "string", "maxLength": 80 },
+        "educationLevel": { "type": "string", "maxLength": 80 },
+        "degreeProgram": { "type": "string", "maxLength": 100 },
+        "university": { "type": "string", "maxLength": 160 },
+        "currentYear": { "type": "string", "maxLength": 60 },
+        "cgpa": { "type": "string", "maxLength": 20 },
+        "cgpaScale": { "type": "string", "maxLength": 20 },
+        "graduationDate": { "type": "string", "maxLength": 40 },
+        "previousQualifications": { "type": "string", "maxLength": 800 },
+        "workExperience": { "type": "string", "maxLength": 1500 },
+        "internshipExperience": { "type": "string", "maxLength": 1500 },
+        "researchExperience": { "type": "string", "maxLength": 1500 },
+        "publications": { "type": "string", "maxLength": 1200 },
+        "volunteerExperience": { "type": "string", "maxLength": 1000 },
+        "extracurriculars": { "type": "string", "maxLength": 1000 },
+        "languageTests": { "type": "string", "maxLength": 300 },
+        "academicPerformance": { "type": "string", "maxLength": 120 },
+        "academicAchievements": { "type": "string", "maxLength": 1500 },
+        "researchInterests": { "type": "string", "maxLength": 1200 },
+        "careerGoals": { "type": "string", "maxLength": 1500 },
+        "preferredCountries": { "type": "array", "description": "Up to 15 preferred countries" },
+        "legalInterests": { "type": "array", "description": "Up to 15 legal fields" },
+        "fundingPreference": { "type": "string", "maxLength": 60 },
+        "internshipPreference": { "type": "string", "maxLength": 60 },
+        "workArrangement": { "type": "string", "enum": ["Any", "Onsite", "Remote", "Hybrid"] },
+        "employmentType": { "type": "string", "enum": ["Any", "Full-time", "Part-time"] },
+        "preferredDuration": { "type": "string", "maxLength": 60 },
+        "onboardingComplete": { "type": "boolean" },
+        "notificationFrequency": { "type": "string", "enum": ["daily", "weekly", "instant", "off"] },
+        "emailAlerts": { "type": "boolean" },
+        "deadlineAlerts": { "type": "boolean" },
+        "scholarshipAlerts": { "type": "boolean" },
+        "internshipAlerts": { "type": "boolean" },
+        "themePreference": { "type": "string", "enum": ["light", "dark", "system"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "role", "onboardingComplete"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Verified or discovered global law scholarship, internship, fellowship, or legal program.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 240 },
+        "organization": { "type": "string", "maxLength": 180 },
+        "organizationBackground": { "type": "string", "maxLength": 1200 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "category": { "type": "string", "enum": ["Scholarship", "Internship", "Fellowship", "Program"] },
+        "legalFields": { "type": "array", "description": "Up to 10 legal specializations" },
+        "country": { "type": "string", "maxLength": 100 },
+        "region": { "type": "string", "enum": ["Pakistan", "International", "Global"] },
+        "eligibleNationalities": { "type": "string", "maxLength": 400 },
+        "pakistanEligible": { "type": "boolean" },
+        "academicRequirements": { "type": "string", "maxLength": 800 },
+        "minCgpa": { "type": "string", "maxLength": 40 },
+        "requiredExperience": { "type": "string", "maxLength": 600 },
+        "languageRequirements": { "type": "string", "maxLength": 400 },
+        "fundingType": { "type": "string", "enum": ["Fully Funded", "Partially Funded", "Paid", "Unpaid", "Stipend Only", "Tuition Only", "Unknown"] },
+        "tuitionCoverage": { "type": "string", "maxLength": 200 },
+        "monthlyStipend": { "type": "string", "maxLength": 200 },
+        "travelSupport": { "type": "string", "maxLength": 200 },
+        "accommodationSupport": { "type": "string", "maxLength": 200 },
+        "openingDate": { "type": "string", "maxLength": 40 },
+        "deadline": { "type": "string", "maxLength": 60 },
+        "publishedDate": { "type": "string", "maxLength": 40 },
+        "duration": { "type": "string", "maxLength": 100 },
+        "workArrangement": { "type": "string", "enum": ["Onsite", "Remote", "Hybrid"] },
+        "employmentType": { "type": "string", "enum": ["Full-time", "Part-time", "Academic"] },
+        "officialApplyUrl": { "type": "string", "maxLength": 600 },
+        "officialSourceUrl": { "type": "string", "maxLength": 600 },
+        "requiredDocuments": { "type": "array", "description": "Up to 15 document requirements" },
+        "applicationProcedure": { "type": "string", "maxLength": 1500 },
+        "dateDiscovered": { "type": "string", "maxLength": 40 },
+        "lastVerifiedDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["active", "closing_soon", "expired", "closed", "pending_review", "rejected"] },
+        "verificationStatus": { "type": "string", "enum": ["verified", "pending_review", "unverified"] },
+        "sourceId": { "type": "string", "maxLength": 120 },
+        "dedupKey": { "type": "string", "maxLength": 200 },
+        "submittedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "organization", "description", "category", "country", "fundingType", "officialSourceUrl", "status", "verificationStatus"]
+    },
+    "ApplicationRecord": {
+      "title": "ApplicationRecord",
+      "description": "Tracks a user's application progress, notes, documents, reminders, and history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "opportunityId": { "type": "string", "maxLength": 128 },
+        "opportunityTitle": { "type": "string", "maxLength": 240 },
+        "organization": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 40 },
+        "deadline": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Interested", "Saved", "Preparing", "Applied", "Interview", "Accepted", "Rejected"] },
+        "notes": { "type": "string", "maxLength": 3000 },
+        "submissionDate": { "type": "string", "maxLength": 40 },
+        "reminderDate": { "type": "string", "maxLength": 40 },
+        "documents": { "type": "array", "description": "Up to 20 document checklist entries" },
+        "history": { "type": "array", "description": "Up to 30 status history entries" },
+        "updatedAt": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "userId", "opportunityId", "opportunityTitle", "status"]
+    },
+    "SavedOpportunity": {
+      "title": "SavedOpportunity",
+      "description": "Bookmark entry referencing a saved opportunity for a user.",
+      "type": "object",
+      "properties": {
+        "opportunityId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 240 },
+        "organization": { "type": "string", "maxLength": 180 },
+        "savedAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["opportunityId", "userId", "title", "savedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification alert for new opportunities, deadlines, or application updates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["new_opportunity", "deadline", "scholarship", "internship", "update", "application"] },
+        "title": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 600 },
+        "opportunityId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "userId", "type", "title", "message", "read", "createdAt"]
+    },
+    "AIDraft": {
+      "title": "AIDraft",
+      "description": "Saved AI-generated application document tailored to an opportunity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "opportunityId": { "type": "string", "maxLength": 128 },
+        "opportunityTitle": { "type": "string", "maxLength": 240 },
+        "draftType": { "type": "string", "maxLength": 80 },
+        "content": { "type": "string", "maxLength": 12000 },
+        "createdAt": { "type": "string", "maxLength": 60 }
+      },
+      "required": ["id", "userId", "draftType", "content", "createdAt"]
+    },
+    "DiscoverySource": {
+      "title": "DiscoverySource",
+      "description": "Official authoritative source monitored by the daily discovery pipeline.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 140 },
+        "group": { "type": "string", "maxLength": 80 },
+        "url": { "type": "string", "maxLength": 500 },
+        "method": { "type": "string", "enum": ["api", "rss", "search_grounding", "structured_feed"] },
+        "enabled": { "type": "boolean" },
+        "lastCheckedAt": { "type": "string", "maxLength": 60 },
+        "lastStatus": { "type": "string", "enum": ["ok", "failed", "never_run"] },
+        "lastError": { "type": "string", "maxLength": 500 },
+        "itemsFound": { "type": "number" }
+      },
+      "required": ["id", "name", "group", "url", "method", "enabled", "lastStatus"]
+    },
+    "DiscoveryRun": {
+      "title": "DiscoveryRun",
+      "description": "Audit log of an automated or manual daily opportunity discovery run.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "startedAt": { "type": "string", "maxLength": 60 },
+        "completedAt": { "type": "string", "maxLength": 60 },
+        "trigger": { "type": "string", "enum": ["scheduled_daily", "manual_admin", "manual_user"] },
+        "status": { "type": "string", "enum": ["completed", "partial", "failed"] },
+        "sourcesChecked": { "type": "number" },
+        "sourcesFailed": { "type": "number" },
+        "newFound": { "type": "number" },
+        "duplicatesSkipped": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "triggeredBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "startedAt", "trigger", "status", "sourcesChecked", "sourcesFailed", "newFound", "duplicatesSkipped"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Trusted admin role registry indexed by Firebase Auth UID."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences document (PII isolated to owner or admin)."
+    },
+    "/users/{userId}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/ApplicationRecord" },
+      "description": "Per-user application tracker entries."
+    },
+    "/users/{userId}/saved/{opportunityId}": {
+      "schema": { "$ref": "#/entities/SavedOpportunity" },
+      "description": "Per-user bookmarked opportunities."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Per-user in-app notifications."
+    },
+    "/users/{userId}/ai_drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/AIDraft" },
+      "description": "Per-user saved AI application document drafts."
+    },
+    "/opportunities/{opportunityId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Global opportunity catalog of scholarships, internships, and fellowships."
+    },
+    "/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/DiscoverySource" },
+      "description": "Official institutional discovery sources monitored daily."
+    },
+    "/discovery_runs/{runId}": {
+      "schema": { "$ref": "#/entities/DiscoveryRun" },
+      "description": "Execution logs for automated and manual discovery jobs."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "LawPath AI",
+  "description": "Discover Opportunities. Build Your Legal Career. AI-powered global law scholarship, internship, and fellowship discovery platform prioritizing Pakistani and international law students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,370 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email == 'nazeerahmedkhaskhelin51@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || data[key] is bool;
+    }
+
+    function isOptNum(data, key) {
+      return !(key in data) || data[key] is number;
+    }
+
+    function isOptList(data, key, maxLen) {
+      return !(key in data) || (data[key] is list && data[key].size() <= maxLen && (data[key].size() == 0 || data[key][0] is string || data[key][0] is map));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'fullName', 'role', 'onboardingComplete']) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'fullName', 'photoUrl', 'role', 'citizenship', 'residence',
+          'educationLevel', 'degreeProgram', 'university', 'currentYear', 'cgpa', 'cgpaScale',
+          'graduationDate', 'previousQualifications', 'workExperience', 'internshipExperience',
+          'researchExperience', 'publications', 'volunteerExperience', 'extracurriculars',
+          'languageTests', 'academicPerformance', 'academicAchievements', 'researchInterests',
+          'careerGoals', 'preferredCountries', 'legalInterests', 'fundingPreference',
+          'internshipPreference', 'workArrangement', 'employmentType', 'preferredDuration',
+          'onboardingComplete', 'notificationFrequency', 'emailAlerts', 'deadlineAlerts',
+          'scholarshipAlerts', 'internshipAlerts', 'themePreference', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId &&
+        data.email is string && data.email.size() <= 200 &&
+        data.fullName is string && data.fullName.size() <= 120 &&
+        data.role in ['user', 'admin'] &&
+        data.onboardingComplete is bool &&
+        isOptStr(data, 'photoUrl', 500) &&
+        isOptStr(data, 'citizenship', 80) &&
+        isOptStr(data, 'residence', 80) &&
+        isOptStr(data, 'educationLevel', 80) &&
+        isOptStr(data, 'degreeProgram', 100) &&
+        isOptStr(data, 'university', 160) &&
+        isOptStr(data, 'currentYear', 60) &&
+        isOptStr(data, 'cgpa', 20) &&
+        isOptStr(data, 'cgpaScale', 20) &&
+        isOptStr(data, 'graduationDate', 40) &&
+        isOptStr(data, 'previousQualifications', 800) &&
+        isOptStr(data, 'workExperience', 1500) &&
+        isOptStr(data, 'internshipExperience', 1500) &&
+        isOptStr(data, 'researchExperience', 1500) &&
+        isOptStr(data, 'publications', 1200) &&
+        isOptStr(data, 'volunteerExperience', 1000) &&
+        isOptStr(data, 'extracurriculars', 1000) &&
+        isOptStr(data, 'languageTests', 300) &&
+        isOptStr(data, 'academicPerformance', 120) &&
+        isOptStr(data, 'academicAchievements', 1500) &&
+        isOptStr(data, 'researchInterests', 1200) &&
+        isOptStr(data, 'careerGoals', 1500) &&
+        isOptList(data, 'preferredCountries', 15) &&
+        isOptList(data, 'legalInterests', 15) &&
+        isOptStr(data, 'fundingPreference', 60) &&
+        isOptStr(data, 'internshipPreference', 60) &&
+        (!('workArrangement' in data) || data.workArrangement in ['Any', 'Onsite', 'Remote', 'Hybrid']) &&
+        (!('employmentType' in data) || data.employmentType in ['Any', 'Full-time', 'Part-time']) &&
+        isOptStr(data, 'preferredDuration', 60) &&
+        (!('notificationFrequency' in data) || data.notificationFrequency in ['daily', 'weekly', 'instant', 'off']) &&
+        isOptBool(data, 'emailAlerts') &&
+        isOptBool(data, 'deadlineAlerts') &&
+        isOptBool(data, 'scholarshipAlerts') &&
+        isOptBool(data, 'internshipAlerts') &&
+        (!('themePreference' in data) || data.themePreference in ['light', 'dark', 'system']) &&
+        isOptStr(data, 'createdAt', 60) &&
+        isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidOpportunity(data, oppId) {
+      return data.keys().hasAll([
+          'id', 'title', 'organization', 'description', 'category', 'country',
+          'fundingType', 'officialSourceUrl', 'status', 'verificationStatus'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'organization', 'organizationBackground', 'description',
+          'category', 'legalFields', 'country', 'region', 'eligibleNationalities',
+          'pakistanEligible', 'academicRequirements', 'minCgpa', 'requiredExperience',
+          'languageRequirements', 'fundingType', 'tuitionCoverage', 'monthlyStipend',
+          'travelSupport', 'accommodationSupport', 'openingDate', 'deadline',
+          'publishedDate', 'duration', 'workArrangement', 'employmentType',
+          'officialApplyUrl', 'officialSourceUrl', 'requiredDocuments',
+          'applicationProcedure', 'dateDiscovered', 'lastVerifiedDate', 'status',
+          'verificationStatus', 'sourceId', 'dedupKey', 'submittedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == oppId &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 240 &&
+        data.organization is string && data.organization.size() <= 180 &&
+        data.description is string && data.description.size() <= 4000 &&
+        data.category in ['Scholarship', 'Internship', 'Fellowship', 'Program'] &&
+        data.country is string && data.country.size() <= 100 &&
+        data.fundingType in ['Fully Funded', 'Partially Funded', 'Paid', 'Unpaid', 'Stipend Only', 'Tuition Only', 'Unknown'] &&
+        data.officialSourceUrl is string && data.officialSourceUrl.size() <= 600 &&
+        data.officialSourceUrl.matches('^https?://.*') &&
+        data.status in ['active', 'closing_soon', 'expired', 'closed', 'pending_review', 'rejected'] &&
+        data.verificationStatus in ['verified', 'pending_review', 'unverified'] &&
+        isOptStr(data, 'organizationBackground', 1200) &&
+        isOptList(data, 'legalFields', 10) &&
+        (!('region' in data) || data.region in ['Pakistan', 'International', 'Global']) &&
+        isOptStr(data, 'eligibleNationalities', 400) &&
+        isOptBool(data, 'pakistanEligible') &&
+        isOptStr(data, 'academicRequirements', 800) &&
+        isOptStr(data, 'minCgpa', 40) &&
+        isOptStr(data, 'requiredExperience', 600) &&
+        isOptStr(data, 'languageRequirements', 400) &&
+        isOptStr(data, 'tuitionCoverage', 200) &&
+        isOptStr(data, 'monthlyStipend', 200) &&
+        isOptStr(data, 'travelSupport', 200) &&
+        isOptStr(data, 'accommodationSupport', 200) &&
+        isOptStr(data, 'openingDate', 40) &&
+        isOptStr(data, 'deadline', 60) &&
+        isOptStr(data, 'publishedDate', 40) &&
+        isOptStr(data, 'duration', 100) &&
+        (!('workArrangement' in data) || data.workArrangement in ['Onsite', 'Remote', 'Hybrid']) &&
+        (!('employmentType' in data) || data.employmentType in ['Full-time', 'Part-time', 'Academic']) &&
+        isOptStr(data, 'officialApplyUrl', 600) &&
+        isOptList(data, 'requiredDocuments', 15) &&
+        isOptStr(data, 'applicationProcedure', 1500) &&
+        isOptStr(data, 'dateDiscovered', 40) &&
+        isOptStr(data, 'lastVerifiedDate', 40) &&
+        isOptStr(data, 'sourceId', 120) &&
+        isOptStr(data, 'dedupKey', 200) &&
+        isOptStr(data, 'submittedBy', 128) &&
+        isOptStr(data, 'createdAt', 60) &&
+        isOptStr(data, 'updatedAt', 60);
+    }
+
+    function isValidApplication(data, userId, appId) {
+      return data.keys().hasAll(['id', 'userId', 'opportunityId', 'opportunityTitle', 'status']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'opportunityId', 'opportunityTitle', 'organization',
+          'category', 'deadline', 'status', 'notes', 'submissionDate',
+          'reminderDate', 'documents', 'history', 'updatedAt', 'createdAt'
+        ]) &&
+        data.id == appId &&
+        data.userId == userId &&
+        data.opportunityId is string && data.opportunityId.size() <= 128 &&
+        data.opportunityTitle is string && data.opportunityTitle.size() <= 240 &&
+        data.status in ['Interested', 'Saved', 'Preparing', 'Applied', 'Interview', 'Accepted', 'Rejected'] &&
+        isOptStr(data, 'organization', 180) &&
+        isOptStr(data, 'category', 40) &&
+        isOptStr(data, 'deadline', 60) &&
+        isOptStr(data, 'notes', 3000) &&
+        isOptStr(data, 'submissionDate', 40) &&
+        isOptStr(data, 'reminderDate', 40) &&
+        isOptList(data, 'documents', 20) &&
+        isOptList(data, 'history', 30) &&
+        isOptStr(data, 'updatedAt', 60) &&
+        isOptStr(data, 'createdAt', 60);
+    }
+
+    function isValidSaved(data, userId, oppId) {
+      return data.keys().hasAll(['opportunityId', 'userId', 'title', 'savedAt']) &&
+        data.keys().hasOnly(['opportunityId', 'userId', 'title', 'organization', 'savedAt']) &&
+        data.opportunityId == oppId &&
+        data.userId == userId &&
+        data.title is string && data.title.size() <= 240 &&
+        isOptStr(data, 'organization', 180) &&
+        data.savedAt is string && data.savedAt.size() <= 60;
+    }
+
+    function isValidNotification(data, userId, notifId) {
+      return data.keys().hasAll(['id', 'userId', 'type', 'title', 'message', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'type', 'title', 'message', 'opportunityId', 'read', 'createdAt']) &&
+        data.id == notifId &&
+        data.userId == userId &&
+        data.type in ['new_opportunity', 'deadline', 'scholarship', 'internship', 'update', 'application'] &&
+        data.title is string && data.title.size() <= 180 &&
+        data.message is string && data.message.size() <= 600 &&
+        isOptStr(data, 'opportunityId', 128) &&
+        data.read is bool &&
+        data.createdAt is string && data.createdAt.size() <= 60;
+    }
+
+    function isValidAIDraft(data, userId, draftId) {
+      return data.keys().hasAll(['id', 'userId', 'draftType', 'content', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'opportunityId', 'opportunityTitle', 'draftType', 'content', 'createdAt']) &&
+        data.id == draftId &&
+        data.userId == userId &&
+        isOptStr(data, 'opportunityId', 128) &&
+        isOptStr(data, 'opportunityTitle', 240) &&
+        data.draftType is string && data.draftType.size() <= 80 &&
+        data.content is string && data.content.size() <= 12000 &&
+        data.createdAt is string && data.createdAt.size() <= 60;
+    }
+
+    function isValidSource(data, sourceId) {
+      return data.keys().hasAll(['id', 'name', 'group', 'url', 'method', 'enabled', 'lastStatus']) &&
+        data.keys().hasOnly(['id', 'name', 'group', 'url', 'method', 'enabled', 'lastCheckedAt', 'lastStatus', 'lastError', 'itemsFound']) &&
+        data.id == sourceId &&
+        data.name is string && data.name.size() <= 140 &&
+        data.group is string && data.group.size() <= 80 &&
+        data.url is string && data.url.size() <= 500 && data.url.matches('^https?://.*') &&
+        data.method in ['api', 'rss', 'search_grounding', 'structured_feed'] &&
+        data.enabled is bool &&
+        data.lastStatus in ['ok', 'failed', 'never_run'] &&
+        isOptStr(data, 'lastCheckedAt', 60) &&
+        isOptStr(data, 'lastError', 500) &&
+        isOptNum(data, 'itemsFound');
+    }
+
+    function isValidDiscoveryRun(data, runId) {
+      return data.keys().hasAll(['id', 'startedAt', 'trigger', 'status', 'sourcesChecked', 'sourcesFailed', 'newFound', 'duplicatesSkipped']) &&
+        data.keys().hasOnly(['id', 'startedAt', 'completedAt', 'trigger', 'status', 'sourcesChecked', 'sourcesFailed', 'newFound', 'duplicatesSkipped', 'summary', 'triggeredBy']) &&
+        data.id == runId &&
+        data.startedAt is string && data.startedAt.size() <= 60 &&
+        isOptStr(data, 'completedAt', 60) &&
+        data.trigger in ['scheduled_daily', 'manual_admin', 'manual_user'] &&
+        data.status in ['completed', 'partial', 'failed'] &&
+        data.sourcesChecked is number &&
+        data.sourcesFailed is number &&
+        data.newFound is number &&
+        data.duplicatesSkipped is number &&
+        isOptStr(data, 'summary', 1500) &&
+        isOptStr(data, 'triggeredBy', 128);
+    }
+
+    // --- Collection Rules ---
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false; // Managed server-side / console only
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming(), userId) && (
+        incoming().role == 'user' || isAdmin()
+      );
+      allow update: if isValidId(userId) && isValidUserProfile(incoming(), userId) && (
+        (isOwner(userId) && incoming().uid == existing().uid && incoming().role == existing().role &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'photoUrl', 'citizenship', 'residence', 'educationLevel',
+            'degreeProgram', 'university', 'currentYear', 'cgpa', 'cgpaScale',
+            'graduationDate', 'previousQualifications', 'workExperience', 'internshipExperience',
+            'researchExperience', 'publications', 'volunteerExperience', 'extracurriculars',
+            'languageTests', 'academicPerformance', 'academicAchievements', 'researchInterests',
+            'careerGoals', 'preferredCountries', 'legalInterests', 'fundingPreference',
+            'internshipPreference', 'workArrangement', 'employmentType', 'preferredDuration',
+            'onboardingComplete', 'notificationFrequency', 'emailAlerts', 'deadlineAlerts',
+            'scholarshipAlerts', 'internshipAlerts', 'themePreference', 'updatedAt'
+          ])
+        ) || isAdmin()
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /applications/{applicationId} {
+        allow get: if isValidId(userId) && isValidId(applicationId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(applicationId) && isOwner(userId) && isValidApplication(incoming(), userId, applicationId);
+        allow update: if isValidId(userId) && isValidId(applicationId) && isValidApplication(incoming(), userId, applicationId) && (
+          (isOwner(userId) && incoming().userId == existing().userId && incoming().opportunityId == existing().opportunityId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'notes', 'submissionDate', 'reminderDate', 'documents', 'history', 'updatedAt', 'deadline'
+            ])
+          ) || isAdmin()
+        );
+        allow delete: if isValidId(userId) && isValidId(applicationId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /saved/{opportunityId} {
+        allow get: if isValidId(userId) && isValidId(opportunityId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(opportunityId) && isOwner(userId) && isValidSaved(incoming(), userId, opportunityId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(opportunityId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin()) && isValidNotification(incoming(), userId, notificationId);
+        allow update: if isValidId(userId) && isValidId(notificationId) && isValidNotification(incoming(), userId, notificationId) && (
+          (isOwner(userId) && incoming().userId == existing().userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['read'])
+          ) || isAdmin()
+        );
+        allow delete: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /ai_drafts/{draftId} {
+        allow get: if isValidId(userId) && isValidId(draftId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(draftId) && isOwner(userId) && isValidAIDraft(incoming(), userId, draftId);
+        allow update: if isValidId(userId) && isValidId(draftId) && isValidAIDraft(incoming(), userId, draftId) && isOwner(userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['content', 'draftType']);
+        allow delete: if isValidId(userId) && isValidId(draftId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /opportunities/{opportunityId} {
+      allow get: if isValidId(opportunityId) && (
+        existing().verificationStatus == 'verified' ||
+        isAdmin() ||
+        (isSignedIn() && existing().submittedBy == request.auth.uid)
+      );
+      allow list: if resource.data.verificationStatus == 'verified' || isAdmin();
+      allow create: if isValidId(opportunityId) && isValidOpportunity(incoming(), opportunityId) && (
+        isAdmin() ||
+        (isEmailVerified() && incoming().verificationStatus == 'pending_review' && incoming().submittedBy == request.auth.uid)
+      );
+      allow update: if isValidId(opportunityId) && isValidOpportunity(incoming(), opportunityId) && isAdmin() &&
+        incoming().id == existing().id;
+      allow delete: if isValidId(opportunityId) && isAdmin();
+    }
+
+    match /sources/{sourceId} {
+      allow get: if isValidId(sourceId) && true;
+      allow list: if true;
+      allow create: if isValidId(sourceId) && isValidSource(incoming(), sourceId) && isAdmin();
+      allow update: if isValidId(sourceId) && isValidSource(incoming(), sourceId) && isAdmin();
+      allow delete: if isValidId(sourceId) && isAdmin();
+    }
+
+    match /discovery_runs/{runId} {
+      allow get: if isValidId(runId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(runId) && isValidDiscoveryRun(incoming(), runId) && isAdmin();
+      allow update: if isValidId(runId) && isValidDiscoveryRun(incoming(), runId) && isAdmin();
+      allow delete: if isValidId(runId) && isAdmin();
+    }
+  }
+}
